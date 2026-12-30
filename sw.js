@@ -1,5 +1,5 @@
 'use strict';
-// Catalogue Manager release: built-in assets are cached, personal photos stay in IndexedDB.
+// Halal & Essentials catalogue expansion release: built-in assets are cached, personal photos stay in IndexedDB.
 // Existing shopping-list keys and repository-specific caches are preserved.
 const CACHE_NAME = 'kirana-v1';
 const BASE = new URL('./', self.registration.scope);
