@@ -525,6 +525,37 @@ footer .footer-tools{display:flex;gap:12px;align-items:center;justify-content:ce
 }
 @media print{#device-tools,#settings-dialog,#credits-dialog{display:none!important}}
 
+.manage-trigger{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;padding:9px 12px;font-size:13px}
+.catalogue-manage-row{display:flex;justify-content:flex-end;margin:0 0 9px}
+.manager-dialog{width:min(620px,calc(100% - 24px));max-height:calc(100dvh - 28px);overflow-y:auto}
+.manager-tabs{display:flex;gap:5px;padding:4px;border-radius:12px;background:#eef3ef;margin:0 0 18px}
+.manager-tab{flex:1;min-width:0;border:0;background:transparent;color:#425149;border-radius:9px;padding:10px 5px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.manager-tab.active{background:white;color:#166534;box-shadow:0 1px 4px #172b1820}
+#manager-form{padding:15px;border:1px solid #dce6dd;border-radius:13px;background:#fcfdfc}
+#manager-form h3,.manager-list-head h3{font-size:16px;margin:0 0 6px}
+.manager-upload{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center}
+.manager-preview,.manager-thumb{border:1px solid #e4eae4;background:#edf3ee;border-radius:10px;display:grid;place-items:center;overflow:hidden;color:#5b7660}
+.manager-preview{width:64px;height:64px;font-size:24px}
+.manager-preview img,.manager-thumb img{width:100%;height:100%;object-fit:contain}
+#manager-image{font-size:12px;max-width:100%;padding:7px 3px}
+.manager-upload small{display:block;color:#66736a;font-size:12px;margin-top:4px}
+.manager-actions{display:flex;gap:8px;margin-top:10px}
+.manager-actions .primary{flex:1}
+#manager-message{font-size:13px;margin:8px 0;min-height:0;color:#216a39}
+#manager-message.error{color:#b42318}
+.manager-list-head{display:flex;align-items:center;justify-content:space-between;margin:22px 0 10px}
+.manager-list-head span{color:#6b776e;font-size:12px}
+.manager-entry{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:9px;align-items:center;border-top:1px solid #e5ebe5;padding:10px 0}
+.manager-thumb{width:42px;height:42px;font-size:18px}
+.manager-entry strong{display:block;font-size:13px;overflow-wrap:anywhere}
+.manager-entry small{display:block;color:#647269;font-size:12px}
+.manager-entry-actions{display:flex;gap:3px}
+.manager-entry-actions button{font-size:12px;padding:7px 8px}
+.manager-entry-actions .manager-delete{color:#b42318}
+.manager-empty{padding:14px 0;color:#65726a;font-size:13px}
+.filter img.category-photo{height:22px;width:22px;object-fit:cover;border-radius:5px;vertical-align:middle;margin-right:6px;flex-shrink:0}
+@media(max-width:480px){.manager-dialog{padding:15px}.manager-entry-actions button{padding:7px 5px}.manager-upload{grid-template-columns:52px minmax(0,1fr)}.manager-preview{width:52px;height:52px}}
+
 </style>
 </head>
 <body>
@@ -547,7 +578,7 @@ footer .footer-tools{display:flex;gap:12px;align-items:center;justify-content:ce
       <div class="catalog-head">
         <div class="catalog-title"><h2 data-ui="Browse essentials">Browse essentials</h2><span id="result-count" role="status">Browse product types</span></div>
       </div>
-      <div class="search-box"><span class="search-icon" aria-hidden="true"></span><input type="search" id="search" placeholder="Search items or brands..." aria-label="Search items or brands"><button class="search-clear" id="clear-search" aria-label="Clear search" hidden>×</button></div>
+      <div class="catalogue-manage-row"><button class="secondary manage-trigger" id="manage-catalogue" type="button"><span aria-hidden="true">＋</span> Manage catalogue</button></div><div class="search-box"><span class="search-icon" aria-hidden="true"></span><input type="search" id="search" placeholder="Search items or brands..." aria-label="Search items or brands"><button class="search-clear" id="clear-search" aria-label="Clear search" hidden>×</button></div>
       <div class="grid" id="products"></div><button id="more-products" class="secondary more-products" hidden data-ui="Show more products">Show more products</button>
       <div id="no-results" class="empty" hidden><h3>No matching items</h3><p>Can't find it in the catalogue? Add it to your list manually.</p><button class="primary custom-trigger">Add custom item</button></div>
     </section>
@@ -575,7 +606,7 @@ footer .footer-tools{display:flex;gap:12px;align-items:center;justify-content:ce
   <form id="picker-form">
     <div class="brand-heading" id="brand-heading"><strong data-ui="Choose a brand or product">Choose a brand or product</strong><small>Or enter your own below.</small></div>
     <div class="brand-options" id="brand-options" role="group" aria-label="Brand and product options"></div>
-    <label for="picker-name"><span data-ui="Exact product name">Exact product name</span> <span class="optional">(optional)</span></label>
+    <button type="button" class="quiet" id="picker-manage-brand">＋ Add your own brand</button><label for="picker-name"><span data-ui="Exact product name">Exact product name</span> <span class="optional">(optional)</span></label>
     <input id="picker-name" type="text" maxlength="80" autocomplete="off" placeholder="Enter a brand, variant or product name">
     <p class="picker-help">Add the variant, size or brand you want. This exact name appears on your shopping list.</p>
     <div class="form-row">
@@ -627,10 +658,32 @@ footer .footer-tools{display:flex;gap:12px;align-items:center;justify-content:ce
 <div id="toast" role="status" aria-live="polite"></div>
 <div class="dialog" id="settings-dialog" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
  <div class="dialog-head"><div><h2 id="settings-title" data-ui="Settings & backup">Settings &amp; backup</h2><p>Keep a copy of your grocery data on your device.</p></div><button class="icon-button" data-close="settings-dialog" aria-label="Close">×</button></div>
- <p class="backup-info">Backups include your active list, saved lists, quantities, shopping checks and selected language. The JSON file works offline and can be imported on another device.</p>
+ <button type="button" class="secondary full" id="settings-manage">Manage catalogue</button><p class="backup-info">Backups include your active list, saved lists, quantities, shopping checks, selected language, custom catalogue and uploaded photos. The JSON file works offline and can be imported on another device.</p>
  <div class="backup-actions"><button class="primary full" id="backup-export" data-ui="Export Backup (.json)">Export Backup (.json)</button><button class="secondary full" id="backup-import" data-ui="Import Backup (.json)">Import Backup (.json)</button><input type="file" id="backup-file" accept=".json,application/json" hidden></div>
  <p id="backup-message" class="backup-message" role="status" aria-live="polite"></p><button class="primary full" id="backup-apply" hidden style="margin-top:10px" data-ui="Restore backup">Restore backup</button>
 </div>
+<div class="dialog manager-dialog" id="catalogue-dialog" role="dialog" aria-modal="true" aria-labelledby="manager-title" hidden>
+  <div class="dialog-head"><div><h2 id="manager-title">Manage catalogue</h2><p>Add your own products, categories and brands.</p></div><button class="icon-button" data-close="catalogue-dialog" aria-label="Close catalogue manager">×</button></div>
+  <div class="manager-tabs" role="group" aria-label="Catalogue type">
+    <button type="button" class="manager-tab active" data-manager-tab="products" aria-pressed="true">Products</button>
+    <button type="button" class="manager-tab" data-manager-tab="categories" aria-pressed="false">Categories</button>
+    <button type="button" class="manager-tab" data-manager-tab="brands" aria-pressed="false">Brands</button>
+  </div>
+  <form id="manager-form">
+    <h3 id="manager-form-title">Add product</h3>
+    <label for="manager-parent" id="manager-parent-label">Product type</label><select id="manager-parent"></select>
+    <label for="manager-name" id="manager-name-label">Product name</label><input id="manager-name" maxlength="80" required autocomplete="off" placeholder="e.g. Chicken">
+    <div id="manager-qty-fields" class="form-row"><div><label for="manager-qty">Default quantity</label><input id="manager-qty" type="number" min="0.01" max="9999" step="any" value="1"></div><div><label for="manager-unit">Unit</label><select id="manager-unit"></select></div></div>
+    <label for="manager-image">Photo (optional)</label>
+    <div class="manager-upload"><div id="manager-image-preview" class="manager-preview"><span aria-hidden="true">＋</span></div><div><input type="file" id="manager-image" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/heic,image/heif"><small>Choose a photo from your phone or computer.</small><button type="button" class="quiet" id="manager-remove-photo" hidden>Remove photo</button></div></div>
+    <p id="manager-message" role="status" aria-live="polite"></p>
+    <div class="manager-actions"><button type="submit" class="primary" id="manager-save">Add product</button><button type="button" class="secondary" id="manager-cancel" hidden>Cancel edit</button></div>
+  </form>
+  <div class="manager-list-head"><h3 id="manager-list-title">Your products</h3><span id="manager-count"></span></div>
+  <div id="manager-entries"></div>
+  <p class="subtle">Your additions and photos stay on this device. Export a backup in Settings to move them to another device.</p>
+</div>
+
 <div class="dialog" id="credits-dialog" role="dialog" aria-modal="true" aria-labelledby="credits-title" hidden>
  <div class="dialog-head"><div><h2 id="credits-title">Image credits &amp; licenses</h2><p>Representative packaging photos from retailers and manufacturers. Sizes and packaging may differ.</p></div><button class="icon-button" data-close="credits-dialog" aria-label="Close">×</button></div>
  <details open><summary>Product photo sources (197)</summary><ol id="credits-list"></ol></details>
@@ -1389,7 +1442,7 @@ const genericProducts=[...data.filter(p=>!BRAND_PHOTOS.has(p.image)),...newTypes
 const priority=['g-malt','p169','g-laundry-bar','g-dish-bar','g-dish-gel','p171','p177','g-detergent','g-toothpaste'];
 const catalogue=[...genericProducts.slice(0,17),...priority.map(id=>productsById.get(id)),...genericProducts.slice(17).filter(p=>!priority.includes(p.id))];
 function groupId(id){if(typeof id!=='string')return id;if(id.startsWith('exact:'))return id.split(':')[1];return /^p\d+$/.test(id)?BRAND_PARENT[Number(id.slice(1))]||id:id}
-function imageValid(i){return Number.isInteger(i)&&i>=0&&(i<204+newTypes.length||BRAND_PHOTOS.has(i))}
+function imageValid(i){return validRef(i)||Number.isInteger(i)&&i>=0&&(i<204+newTypes.length||BRAND_PHOTOS.has(i))}
 function photoPath(i){return EMBEDDED_BRANDS[String(i)]||''}
 function restoredImage(x){return Object.prototype.hasOwnProperty.call(EXTRA_BRAND_PHOTOS,x.id)?EXTRA_BRAND_PHOTOS[x.id]:(imageValid(x.image)?x.image:null)}
 function brandChoices(p){return brandsByType.get(p.id)||[]}
@@ -1434,14 +1487,14 @@ function quantityLines(q,u){
 }
 function quantityMarkup(q,u){const pair=uiPair(u);return pair?pairHTML([fmt(q)+' '+pair[0],fmt(q)+' '+pair[1]]):safe(quantityText(q,u))}
 function unitOptions(current){return UNIT_OPTIONS.map(u=>'<option value="'+safe(u)+'" '+(u===current?'selected':'')+'>'+safe(language==='en'?u:uiNative(u)+' · '+u)+'</option>').join('')}
-function groupKey(group){return group==='GROCERIES'?'Groceries':'Personal care & household items'}
+function groupKey(group){return group==='GROCERIES'?'Groceries':group==='PERSONAL CARE & HOUSEHOLD ITEMS'?'Personal care & household items':group}
 function renderLocaleControls(){
  document.body.dataset.lang=language;document.documentElement.lang=language;
  $('language-select').value=language;
  document.querySelectorAll('[data-ui]').forEach(el=>{el.innerHTML=uiMarkup(el.dataset.ui)});
  $('search').placeholder=language==='en'?'Search items or brands...':uiNative('Search')+' · '+uiPair('Search')[1];
  for(const id of ['picker-unit','custom-unit']){const el=$(id),u=el.value;el.innerHTML=unitOptions(u||'pcs')}
- const old=$('custom-category').value;$('custom-category').innerHTML=CATEGORIES.map(c=>'<option value="'+safe(c)+'">'+safe(language==='en'?c:uiNative(c)+' · '+uiPair(c)[1])+'</option>').join('');if(CATEGORIES.includes(old))$('custom-category').value=old;
+ const old=$('custom-category').value;$('custom-category').innerHTML=CATEGORIES.map(c=>'<option value="'+safe(c)+'">'+safe(language==='en'||!uiPair(c)?c:uiNative(c)+' · '+uiPair(c)[1])+'</option>').join('');if(CATEGORIES.includes(old))$('custom-category').value=old;
 }
 function initLanguage(){
  const saved=readLocal('kirana-language-v1','en');language=LANGS.includes(saved)?saved:'en';
@@ -1452,8 +1505,9 @@ function split(s){const [n,u]=s.split(':');return {qty:Number(n),unit:u}}
 function fmt(n){return Number(Number(n).toFixed(3)).toString()}
 function quantityText(q,u){return u==='₹ worth'?'₹'+fmt(q)+' worth':fmt(q)+' '+(q===1&&u==='pcs'?'pc':q!==1&&['pack','packet','bottle','litre'].includes(u)?u+'s':u)}
 function sprite(i){if(i>=204&&i<204+newTypes.length){const n=i-204;return 'background-image:var(--sprite-products-types);background-size:400% 400%;background-position:'+((n%4)*100/3)+'% '+(Math.floor(n/4)*100/3)+'%'}if(typeof i!=='number'||i<0||i>=192||(i>=72&&i<84))return 'background-image:none';const n=i<72?i%36:(i-84)%36;const sheet=i<36?'products.png':i<72?'products-more.png':i<120?'products-pantry.png':i<156?'products-produce.png':'products-household.png';return 'background-image:var(--sprite-'+sheet.replace('.png','')+');background-position:'+((n%6)*20)+'% '+(Math.floor(n/6)*20)+'%'}
-function thumbnail(i){return BRAND_PHOTOS.has(i)?'background-image:url('+photoPath(i)+');background-size:contain;background-position:center;background-color:white':sprite(i)}
-function productImage(p){return (BRAND_PHOTOS.has(p.image)?'<img class="product-photo" loading="lazy" decoding="async" src="'+photoPath(p.image)+'" alt="'+safe(p.name)+' product packaging">':'<div class="picture" role="img" aria-label="'+safe(p.name)+' illustration" style="'+sprite(p.image)+'"></div>');}
+function thumbnail(i){const own=customImage(i);if(own)return 'background-image:url('+own+');background-size:contain;background-position:center;background-color:white';return BRAND_PHOTOS.has(i)?'background-image:url('+photoPath(i)+');background-size:contain;background-position:center;background-color:white':sprite(i)}
+function hasImage(i){return i!==null&&(!validRef(i)||!!customImage(i))}
+function productImage(p){const own=customImage(p.image);if(own)return '<img class="product-photo" loading="lazy" decoding="async" src="'+own+'" alt="'+safe(p.name)+'">';if(!hasImage(p.image))return '';return (BRAND_PHOTOS.has(p.image)?'<img class="product-photo" loading="lazy" decoding="async" src="'+photoPath(p.image)+'" alt="'+safe(p.name)+' product packaging">':'<div class="picture" role="img" aria-label="'+safe(p.name)+' illustration" style="'+sprite(p.image)+'"></div>');}
 function options(p){
  const {unit}=split(p.defaultQty);
  let list=unit==='kg'||unit==='g'?WEIGHTS:(unit==='litre'||unit==='ml')?['100:ml','250:ml','500:ml','1:litre','2:litre','3:litre','5:litre']:unit==='₹ worth'?['5:₹ worth','10:₹ worth','20:₹ worth','50:₹ worth','1:pack','2:pack','5:pcs','10:pcs']:COUNTS.map(n=>n+':'+unit);
@@ -1462,8 +1516,8 @@ function options(p){
 function kind(u){return ['kg','g'].includes(u)?'mass':['litre','ml'].includes(u)?'volume':u}
 function factor(u){return u==='kg'||u==='litre'?1000:1}
 function persist(){if(!storeLocal('kirana-list-v1',cart))showToast('Device storage is full or unavailable. Export a backup to keep your list.')}
-function restore(){try{const v=readLocal('kirana-list-v1',[]);if(Array.isArray(v))cart=v.filter(x=>x&&typeof x.key==='string'&&typeof x.name==='string'&&Number.isFinite(x.qty)&&x.qty>0&&UNIT_OPTIONS.includes(x.unit)&&CATEGORIES.includes(x.category)).map(x=>({...x,image:restoredImage(x)}));}catch(e){}}
-function renderFilters(){$('filters').innerHTML=allCategories.map(c=>'<button class="filter '+(selectedCategory===c?'active':'')+'" data-category="'+safe(c)+'" aria-pressed="'+(selectedCategory===c)+'">'+uiMarkup(c)+'</button>').join('')}
+function restore(){try{const v=readLocal('kirana-list-v1',[]);if(Array.isArray(v))cart=v.filter(x=>x&&typeof x.key==='string'&&typeof x.name==='string'&&Number.isFinite(x.qty)&&x.qty>0&&UNIT_OPTIONS.includes(x.unit)&&validCategoryName(x.category)).map(x=>({...x,image:restoredImage(x)}));}catch(e){}}
+function renderFilters(){$('filters').innerHTML=allCategories.map(c=>'<button class="filter '+(selectedCategory===c?'active':'')+'" data-category="'+safe(c)+'" aria-pressed="'+(selectedCategory===c)+'">'+categoryPhoto(c)+uiMarkup(c)+'</button>').join('')}
 function inCart(p){return cart.some(x=>groupId(x.id)===p.id)}
 function searchMatch(p,q){return !q||[p.name,p.category,p.keywords,...Object.values(PRODUCT_LOCALES[p.id]||{}).flat(),...brandChoices(p).flatMap(b=>[b.name,b.keywords])].join(' ').toLowerCase().includes(q)}
 function renderProducts(){
@@ -1492,7 +1546,7 @@ function renderBrandOptions(){
  $('brand-options').hidden=!choices.length;
  $('brand-options').innerHTML=choices.length?[null,...choices].map(b=>{
   const selected=b===pickingChoice;const name=b?b.name:'Any brand / loose';
-  const visual=b&&BRAND_PHOTOS.has(b.image)?'<img src="'+photoPath(b.image)+'" alt="" loading="lazy" decoding="async">':'<span class="brand-placeholder" aria-hidden="true">'+(b?safe(p.emoji):'✓')+'</span>';
+  const visual=b&&customImage(b.image)?photoMarkup(b.image,b.name):b&&BRAND_PHOTOS.has(b.image)?'<img src="'+photoPath(b.image)+'" alt="" loading="lazy" decoding="async">':'<span class="brand-placeholder" aria-hidden="true">'+(b?safe(p.emoji):'✓')+'</span>';
   return '<button class="brand-option'+(selected?' selected':'')+'" type="button" data-brand-choice="'+(b?safe(b.id):'generic')+'" aria-pressed="'+selected+'">'+visual+'<span>'+(b?safe(name):uiMarkup('Any brand / loose'))+'</span></button>'
  }).join(''):'';
 }
@@ -1544,11 +1598,13 @@ function renderCart(){
  $('nav-count').textContent=n;$('cart-count').textContent=n;$('total-count').textContent=n;
  $('mobile-num').textContent=n+' '+(n===1?'item':'items');$('checkout').disabled=n===0;$('clear').hidden=n===0;
  if(!n){$('cart-content').innerHTML='<div class="empty-cart"><div class="cart-illustration" aria-hidden="true"><span class="empty-bag"></span></div><h3>Your list is empty</h3><p>Choose a product to start.</p></div>';return}
- $('cart-content').innerHTML=cart.map(x=>'<div class="cart-row" data-key="'+safe(x.key)+'"><div class="cart-thumb" style="'+(x.image===null?'background-image:none':thumbnail(x.image))+'" aria-hidden="true">'+(x.image===null?safe(x.emoji):'')+'</div><div><div class="cart-item-name">'+itemNameMarkup(x)+'</div><div class="qty-edit"><button class="mini" data-adjust="-1" aria-label="Decrease '+safe(x.name)+'">−</button><input type="number" min="0.01" max="9999" step="any" data-edit="qty" value="'+safe(fmt(x.qty))+'" aria-label="Quantity of '+safe(x.name)+'"><select data-edit="unit" aria-label="Unit of '+safe(x.name)+'">'+unitOptions(x.unit)+'</select><button class="mini" data-adjust="1" aria-label="Increase '+safe(x.name)+'">+</button></div></div><button class="remove" data-remove aria-label="Remove '+safe(x.name)+'">×</button></div>').join('');
+ $('cart-content').innerHTML=cart.map(x=>'<div class="cart-row" data-key="'+safe(x.key)+'"><div class="cart-thumb" style="'+(!hasImage(x.image)?'background-image:none':thumbnail(x.image))+'" aria-hidden="true">'+(!hasImage(x.image)?safe(x.emoji):'')+'</div><div><div class="cart-item-name">'+itemNameMarkup(x)+'</div><div class="qty-edit"><button class="mini" data-adjust="-1" aria-label="Decrease '+safe(x.name)+'">−</button><input type="number" min="0.01" max="9999" step="any" data-edit="qty" value="'+safe(fmt(x.qty))+'" aria-label="Quantity of '+safe(x.name)+'"><select data-edit="unit" aria-label="Unit of '+safe(x.name)+'">'+unitOptions(x.unit)+'</select><button class="mini" data-adjust="1" aria-label="Increase '+safe(x.name)+'">+</button></div></div><button class="remove" data-remove aria-label="Remove '+safe(x.name)+'">×</button></div>').join('');
 }
 function refresh(){persist();persistChecks();renderCart();renderProducts();syncV3UI()}
-function groupCart(){
- const groups=[['GROCERIES',cart.filter(x=>!['Home care','Personal care','Kitchen & disposables'].includes(x.category))],['PERSONAL CARE & HOUSEHOLD ITEMS',cart.filter(x=>['Home care','Personal care','Kitchen & disposables'].includes(x.category))]];
+function groupCart(items=cart){
+ const home=['Home care','Personal care','Kitchen & disposables'];
+ const groups=[['GROCERIES',items.filter(x=>BUILTIN_CATEGORIES.includes(x.category)&&!home.includes(x.category))],['PERSONAL CARE & HOUSEHOLD ITEMS',items.filter(x=>home.includes(x.category))]];
+ for(const c of new Set(items.map(x=>x.category).filter(c=>!BUILTIN_CATEGORIES.includes(c))))groups.push([c,items.filter(x=>x.category===c)]);
  return groups.filter(g=>g[1].length);
 }
 function makePaper(){
@@ -1637,7 +1693,7 @@ function storeLocal(key,value){try{const next=getStore();next[key]=value;localSt
 function keyFor(id){return id+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,9)}
 function safeRows(items){
  if(!Array.isArray(items))return [];
- return items.filter(x=>x&&typeof x.id==='string'&&typeof x.name==='string'&&x.name.trim()&&Number.isFinite(x.qty)&&x.qty>0&&UNIT_OPTIONS.includes(x.unit)&&CATEGORIES.includes(x.category)).map(x=>({id:x.id,name:x.name.slice(0,80),category:x.category,qty:x.qty,unit:x.unit,image:restoredImage(x),emoji:typeof x.emoji==='string'?x.emoji:'🛍️',checked:x.checked===true}))
+ return items.filter(x=>x&&typeof x.id==='string'&&typeof x.name==='string'&&x.name.trim()&&Number.isFinite(x.qty)&&x.qty>0&&UNIT_OPTIONS.includes(x.unit)&&validCategoryName(x.category)).map(x=>({id:x.id,name:x.name.slice(0,80),category:x.category,qty:x.qty,unit:x.unit,image:restoredImage(x),emoji:typeof x.emoji==='string'?x.emoji:'🛍️',checked:x.checked===true}))
 }
 function restoreV3(){
  const lists=readLocal(SAVE_STORAGE_KEY,[]);
@@ -1690,14 +1746,14 @@ function renderShopping(){
  $('reset-purchased').disabled=bought===0;
  const onlyRemaining=$('hide-purchased').checked;let count=0;
  const container=$('shopping-list-content');const scroll=container.scrollTop;
- container.innerHTML=groupCart().map(([group,items])=>{let shown=items.filter(x=>!onlyRemaining||!checkedKeys.has(x.key));count+=shown.length;if(!shown.length)return '';return '<div class="shopping-group">'+(language==='en'?safe(group):uiMarkup(groupKey(group)))+'</div>'+shown.map(x=>'<label class="shopping-check '+(checkedKeys.has(x.key)?'bought':'')+'"><input type="checkbox" data-shopping-key="'+safe(x.key)+'" '+(checkedKeys.has(x.key)?'checked':'')+' aria-label="Mark '+safe(x.name)+' as purchased"><span class="cart-thumb" style="'+(x.image===null?'background-image:none':thumbnail(x.image))+'" aria-hidden="true">'+(x.image===null?safe(x.emoji):'')+'</span><span class="shopping-name">'+itemNameMarkup(x)+'</span><span class="shopping-qty">'+quantityMarkup(x.qty,x.unit)+'</span></label>').join('')}).join('')||'<div class="shopping-empty">'+(n?'All items purchased!':'Your list is empty.')+'</div>';
+ container.innerHTML=groupCart().map(([group,items])=>{let shown=items.filter(x=>!onlyRemaining||!checkedKeys.has(x.key));count+=shown.length;if(!shown.length)return '';return '<div class="shopping-group">'+(language==='en'?safe(group):uiMarkup(groupKey(group)))+'</div>'+shown.map(x=>'<label class="shopping-check '+(checkedKeys.has(x.key)?'bought':'')+'"><input type="checkbox" data-shopping-key="'+safe(x.key)+'" '+(checkedKeys.has(x.key)?'checked':'')+' aria-label="Mark '+safe(x.name)+' as purchased"><span class="cart-thumb" style="'+(!hasImage(x.image)?'background-image:none':thumbnail(x.image))+'" aria-hidden="true">'+(!hasImage(x.image)?safe(x.emoji):'')+'</span><span class="shopping-name">'+itemNameMarkup(x)+'</span><span class="shopping-qty">'+quantityMarkup(x.qty,x.unit)+'</span></label>').join('')}).join('')||'<div class="shopping-empty">'+(n?'All items purchased!':'Your list is empty.')+'</div>';
  container.scrollTop=scroll;syncV3UI();
 }
 function openShopping(){if(!cart.length)return;$('hide-purchased').checked=false;renderShopping();openDialog('shopping-dialog')}
 function shareText(remainingOnly=false){
  const items=cart.filter(x=>!remainingOnly||!checkedKeys.has(x.key));
  if(!items.length)return '';
- const groups=[['GROCERIES',items.filter(x=>!['Home care','Personal care','Kitchen & disposables'].includes(x.category))],['PERSONAL CARE & HOUSEHOLD ITEMS',items.filter(x=>['Home care','Personal care','Kitchen & disposables'].includes(x.category))]];
+ const groups=groupCart(items);
  const heading=language==='en'?'Grocery Shopping List':uiLines('Grocery shopping checklist').map(x=>x.text).join('\n');
  const lines=['🛒 *'+heading+'*',''];
  for(const [name,rows] of groups){if(!rows.length)continue;lines.push('*'+(language==='en'?name:uiLines(groupKey(name)).map(x=>x.text).join('\n'))+'*',...rows.map(x=>(checkedKeys.has(x.key)?'✅ ':'☐ ')+itemNameLines(x).map(l=>l.text).join('\n   ')+' — '+quantityText(x.qty,x.unit)), '')}
@@ -1767,7 +1823,154 @@ $('cart-nav').addEventListener('click',openCart);$('mobile-open').addEventListen
 $('clear').addEventListener('click',()=>{if(window.confirm('Clear all items from your grocery list?')){cart=[];checkedKeys.clear();refresh();showToast('List cleared')}});
 $('print').addEventListener('click',()=>window.print());$('download').addEventListener('click',downloadPDF);
 window.addEventListener('resize',()=>{if(window.innerWidth>800&&$('cart').classList.contains('open'))closeCart()});
-restore();restoreV3();initPicker();initV3();initLanguage();renderFilters();renderProducts();renderCart();syncV3UI();
+// Personal catalogue metadata and compressed images live together in one IndexedDB record.
+// Cart & saved lists store only short photo references, never image bytes.
+const BUILTIN_CATEGORIES=[...CATEGORIES], BUILTIN_CATALOGUE=[...catalogue];
+const PERSONAL_DB='kirana-personal-catalogue:'+new URL('./',location.href).pathname;
+const personalEmpty=()=>({categories:[],products:[],brands:[]});
+let personal=personalEmpty(),personalReady=false,personalDb=null;
+const personalPhotos=new Map();
+const photoRef=id=>'user-photo:'+id;
+const validRef=i=>typeof i==='string'&&/^user-photo:u-[a-z0-9-]{6,100}$/.test(i);
+const userId=()=> 'u-'+(crypto.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));
+const validUserId=id=>typeof id==='string'&&/^u-[a-z0-9-]{6,100}$/.test(id);
+const cleanName=s=>typeof s==='string'?s.trim().replace(/\s+/g,' '):'';
+const validName=s=>typeof s==='string'&&s===cleanName(s)&&s.length>0&&s.length<=80;
+const validCategoryName=s=>typeof s==='string'&&s.trim().length>0&&s.length<=80;
+const validPhoto=p=>p===null||(typeof p==='string'&&p.length<=700000&&/^data:image\/(?:webp|jpeg|png);base64,[A-Za-z0-9+/]+={0,2}$/.test(p));
+const validQty=q=>typeof q==='string'&&Number.isFinite(split(q).qty)&&split(q).qty>=0.01&&split(q).qty<=9999&&UNIT_OPTIONS.includes(split(q).unit);
+function validatePersonal(raw){
+ if(!raw||!['categories','products','brands'].every(k=>Array.isArray(raw[k])))throw Error('Invalid personal catalogue.');
+ if(raw.categories.length>300||raw.products.length>3000||raw.brands.length>5000)throw Error('Personal catalogue exceeds supported limits.');
+ const ids=new Set(), cats=new Set(BUILTIN_CATEGORIES.map(normalizedName));cats.add(normalizedName('All items'));
+ const copy=personalEmpty();
+ function common(x){
+  if(!x||!validUserId(x.id)||ids.has(x.id)||!validName(x.name)||!validPhoto(x.photo))throw Error('Invalid personal catalogue entry or photo.');
+  ids.add(x.id);return {id:x.id,name:x.name,photo:x.photo};
+ }
+ for(const x of raw.categories){const c=common(x);if(cats.has(normalizedName(c.name)))throw Error('Duplicate category name.');cats.add(normalizedName(c.name));copy.categories.push(c)}
+ const categories=new Set([...BUILTIN_CATEGORIES,...copy.categories.map(x=>x.name)]);
+ const types=new Map(BUILTIN_CATALOGUE.map(p=>[p.id,p]));
+ const productNames=new Set(BUILTIN_CATALOGUE.map(p=>normalizedName(p.category)+'\n'+normalizedName(p.name)));
+ for(const x of raw.products){const p=common(x);if(!categories.has(x.category)||!validQty(x.defaultQty))throw Error('Invalid product category or quantity.');const key=normalizedName(x.category)+'\n'+normalizedName(p.name);if(productNames.has(key))throw Error('A product with this name already exists in that category.');productNames.add(key);p.category=x.category;p.defaultQty=x.defaultQty;copy.products.push(p);types.set(p.id,p)}
+ const brandNames=new Set();
+ // Built-in brand IDs remain unchanged; only compare against original brand suggestions.
+ for(const p of BUILTIN_CATALOGUE)for(const b of (brandsByType.get(p.id)||[]))if(!b.personal)brandNames.add(p.id+'\n'+normalizedName(b.name));
+ for(const x of raw.brands){const b=common(x);if(!types.has(x.parentId)||!validQty(x.defaultQty))throw Error('Invalid brand product or quantity.');const key=x.parentId+'\n'+normalizedName(b.name);if(brandNames.has(key)||normalizedName(types.get(x.parentId).name)===normalizedName(b.name))throw Error('This brand/product name already exists for that product.');brandNames.add(key);b.parentId=x.parentId;b.defaultQty=x.defaultQty;copy.brands.push(b)}
+ return copy;
+}
+function openPersonalDB(){
+ if(personalDb)return Promise.resolve(personalDb);
+ return new Promise((resolve,reject)=>{if(!window.indexedDB)return reject(Error('IndexedDB is not available.'));const req=indexedDB.open(PERSONAL_DB,1);
+ req.onupgradeneeded=()=>req.result.createObjectStore('catalogue');
+ req.onsuccess=()=>{personalDb=req.result;personalDb.onversionchange=()=>{personalDb.close();personalDb=null};resolve(personalDb)};
+ req.onerror=()=>reject(req.error||Error('Storage unavailable'));req.onblocked=()=>reject(Error('Catalogue storage is locked by another tab.'))});
+}
+async function readPersonal(){const db=await openPersonalDB();return new Promise((resolve,reject)=>{const tx=db.transaction('catalogue','readonly'),r=tx.objectStore('catalogue').get('personal');r.onsuccess=()=>resolve(r.result||personalEmpty());r.onerror=()=>reject(r.error);tx.onabort=()=>reject(tx.error)})}
+async function writePersonal(next){const db=await openPersonalDB();return new Promise((resolve,reject)=>{const tx=db.transaction('catalogue','readwrite');tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error||Error('Catalogue write aborted'));tx.onerror=()=>reject(tx.error||Error('Could not save catalogue'));tx.objectStore('catalogue').put(next,'personal')})}
+function syncPersonal(){
+ for(const p of catalogue.filter(p=>p.personal))productsById.delete(p.id);
+ catalogue.splice(0,catalogue.length,...BUILTIN_CATALOGUE);
+ for(const [id,choices] of brandsByType){const kept=choices.filter(b=>!b.personal);if(kept.length)brandsByType.set(id,kept);else brandsByType.delete(id)}
+ CATEGORIES.splice(0,CATEGORIES.length,...BUILTIN_CATEGORIES,...personal.categories.map(x=>x.name));allCategories.splice(0,allCategories.length,'All items',...CATEGORIES);
+ personalPhotos.clear();
+ for(const x of [...personal.categories,...personal.products,...personal.brands])if(x.photo)personalPhotos.set(photoRef(x.id),x.photo);
+ for(const x of personal.products){const p={id:x.id,name:x.name,category:x.category,defaultQty:x.defaultQty,emoji:'🛍️',image:x.photo?photoRef(x.id):null,personal:true};catalogue.unshift(p);productsById.set(p.id,p)}
+ for(const x of personal.brands){const p=productsById.get(x.parentId);if(!p)continue;const b={id:'exact:'+p.id+':'+x.id,parentId:p.id,name:x.name,category:p.category,defaultQty:x.defaultQty,emoji:p.emoji,image:x.photo?photoRef(x.id):p.image,personal:true};brandsByType.set(p.id,[...(brandsByType.get(p.id)||[]),b])}
+ if(!allCategories.includes(selectedCategory))selectedCategory='All items';
+}
+function customImage(i){return personalPhotos.get(i)||''}
+function photoMarkup(i,name=''){const src=customImage(i);return src?'<img src="'+src+'" alt="'+safe(name)+'" loading="lazy" decoding="async">':''}
+function categoryPhoto(c){const entry=personal.categories.find(x=>x.name===c);return entry?.photo?'<img class="category-photo" src="'+entry.photo+'" alt="">':''}
+async function initPersonal(){
+ try{personal=validatePersonal(await readPersonal());syncPersonal();personalReady=true}
+ catch(e){console.warn('Personal catalogue unavailable',e);showToast('Personal catalogue could not load. Try reopening the app.')}
+}
+let managerTab='products', editingId=null, managerPhoto=null, managerBusy=false, photoEpoch=0;
+const managerTypes={products:'product',categories:'category',brands:'brand'};
+function managerStatus(msg='',err=false){$('manager-message').textContent=msg;$('manager-message').classList.toggle('error',err)}
+function managerPhotoPreview(){$('manager-image-preview').innerHTML=managerPhoto?'<img src="'+managerPhoto+'" alt="Photo preview">':'<span aria-hidden="true">＋</span>';$('manager-remove-photo').hidden=!managerPhoto}
+function managerOptions(){
+ const parent=$('manager-parent'),current=parent.value;
+ if(managerTab==='products')parent.innerHTML=CATEGORIES.map(c=>'<option value="'+safe(c)+'">'+safe(c)+'</option>').join('');
+ else if(managerTab==='brands')parent.innerHTML=[...catalogue].sort((a,b)=>a.name.localeCompare(b.name)).map(p=>'<option value="'+safe(p.id)+'">'+safe(p.name)+' · '+safe(p.category)+'</option>').join('');
+ else parent.innerHTML='';
+ if([...parent.options].some(o=>o.value===current))parent.value=current;
+ parent.hidden=managerTab==='categories';$('manager-parent-label').hidden=parent.hidden;
+ parent.required=!parent.hidden;$('manager-parent-label').textContent=managerTab==='products'?'Category':'Product type';
+ $('manager-qty-fields').hidden=managerTab==='categories';$('manager-unit').innerHTML=unitOptions('pcs');
+}
+function managerSetDefault(){
+ const qty=managerTab==='brands'?productsById.get($('manager-parent').value)?.defaultQty:'1:pcs';
+ const d=split(qty||'1:pcs');$('manager-qty').value=d.qty;$('manager-unit').value=d.unit;
+}
+function renderManagerEntries(){
+ const entries=personal[managerTab],type=managerTypes[managerTab];
+ $('manager-list-title').textContent='Your '+managerTab;$('manager-count').textContent=entries.length+' added';
+ $('manager-entries').innerHTML=entries.length?entries.map(x=>{const desc=managerTab==='products'?x.category+' · '+quantityText(split(x.defaultQty).qty,split(x.defaultQty).unit):managerTab==='brands'?(productsById.get(x.parentId)?.name||'Product')+' · '+quantityText(split(x.defaultQty).qty,split(x.defaultQty).unit):personal.products.filter(p=>p.category===x.name).length+' products';
+ return '<div class="manager-entry"><div class="manager-thumb">'+(x.photo?'<img src="'+x.photo+'" alt="">':'＋')+'</div><div><strong>'+safe(x.name)+'</strong><small>'+safe(desc)+'</small></div><div class="manager-entry-actions"><button type="button" class="secondary" data-manager-edit="'+x.id+'">Edit</button><button type="button" class="quiet manager-delete" data-manager-delete="'+x.id+'">Delete</button></div></div>'}).join(''):'<div class="manager-empty">No custom '+managerTab+' yet.</div>';
+}
+function resetManager(tab=managerTab,entry=null){
+ photoEpoch++;$('manager-save').disabled=false;managerTab=tab;editingId=entry?.id||null;managerPhoto=entry?.photo||null;
+ const type=managerTypes[tab],title=(entry?'Edit ':'Add ')+type;
+ $('manager-form-title').textContent=title;$('manager-save').textContent=entry?'Save changes':title;$('manager-cancel').hidden=!entry;
+ $('manager-name-label').textContent=type[0].toUpperCase()+type.slice(1)+' name';$('manager-name').placeholder=tab==='products'?'e.g. Chicken':tab==='categories'?'e.g. Meat & seafood':'e.g. My favourite brand';
+ $('manager-name').value=entry?.name||'';$('manager-image').value='';
+ document.querySelectorAll('[data-manager-tab]').forEach(b=>{const yes=b.dataset.managerTab===tab;b.classList.toggle('active',yes);b.setAttribute('aria-pressed',String(yes))});
+ managerOptions();
+ if(tab==='products'&&entry)$('manager-parent').value=entry.category;
+ if(tab==='brands'&&entry)$('manager-parent').value=entry.parentId;
+ managerSetDefault();
+ if(entry?.defaultQty){const q=split(entry.defaultQty);$('manager-qty').value=q.qty;$('manager-unit').value=q.unit}
+ // Keep category names stable once products exist, to preserve saved lists.
+ $('manager-name').readOnly=tab==='categories'&&!!entry&&personal.products.some(p=>p.category===entry.name);
+ managerPhotoPreview();managerStatus();renderManagerEntries();
+}
+function openManager(tab='products'){if(!personalReady){showToast('Catalogue storage is unavailable. Reopen the app and try again.');return}if(managerBusy)return;resetManager(tab);openDialog('catalogue-dialog')}
+async function compressPhoto(file){
+ if(!file||file.size>25*1024*1024)throw Error('Choose an image smaller than 25 MB.');
+ const url=URL.createObjectURL(file);
+ try{const im=new Image();im.src=url;await im.decode();if(!im.naturalWidth||!im.naturalHeight)throw Error();const scale=Math.min(1,480/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*scale));c.height=Math.max(1,Math.round(im.naturalHeight*scale));const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(im,0,0,c.width,c.height);const photo=c.toDataURL('image/jpeg',0.82);if(!validPhoto(photo))throw Error();return photo}
+ catch(e){throw Error('Could not read this image. Try a JPEG, PNG or WebP photo.')}
+ finally{URL.revokeObjectURL(url)}
+}
+function afterPersonalChange(){syncPersonal();renderLocaleControls();renderFilters();renderProducts();renderCart();syncV3UI()}
+async function saveManager(e){
+ e.preventDefault();if(managerBusy)return;
+ const name=cleanName($('manager-name').value);if(!validName(name)){managerStatus('Enter a name (up to 80 characters).',true);return}
+ const id=editingId||userId(),tab=managerTab,old=personal[tab].find(x=>x.id===id),isEdit=!!old;
+ const entry={id,name,photo:managerPhoto};
+ if(tab!=='categories'){entry.defaultQty=Number($('manager-qty').value)+':'+$('manager-unit').value;if(tab==='products')entry.category=$('manager-parent').value;else entry.parentId=$('manager-parent').value}
+ let next=structuredClone(personal);if(isEdit)next[tab]=next[tab].map(x=>x.id===id?entry:x);else next[tab].push(entry);
+ try{next=validatePersonal(next);managerBusy=true;$('manager-save').disabled=true;await writePersonal(next);personal=next;afterPersonalChange();resetManager(tab);managerStatus((isEdit?'Saved ':'Added ')+name);showToast(name+(isEdit?' updated':' added to catalogue'))}
+ catch(err){managerStatus(err.message||'Could not save. Device storage may be full.',true)}
+ finally{managerBusy=false;$('manager-save').disabled=false}
+}
+async function deleteManager(id){
+ if(managerBusy)return;const tab=managerTab,x=personal[tab].find(x=>x.id===id);if(!x)return;
+ if(tab==='categories'&&personal.products.some(p=>p.category===x.name)){managerStatus('Move or delete products in this category first.',true);return}
+ const children=tab==='products'?personal.brands.filter(b=>b.parentId===id).length:0;
+ if(!confirm('Remove "'+x.name+'" from your catalogue? '+(children?'Its '+children+' custom brands will also be removed. ':'')+'Existing shopping lists will keep their item names and quantities.'))return;
+ let next=structuredClone(personal);next[tab]=next[tab].filter(y=>y.id!==id);if(tab==='products')next.brands=next.brands.filter(b=>b.parentId!==id);
+ try{managerBusy=true;await writePersonal(validatePersonal(next));personal=next;afterPersonalChange();resetManager(tab);managerStatus('Removed '+x.name)}
+ catch(e){managerStatus('Could not remove item. Please try again.',true)}
+ finally{managerBusy=false}
+}
+function initManager(){
+ $('manage-catalogue').addEventListener('click',()=>openManager());
+ $('settings-manage').addEventListener('click',()=>openManager());
+ $('picker-manage-brand').addEventListener('click',()=>{const id=pickingType?.id;openManager('brands');if(id&&activeModal==='catalogue-dialog'){$('manager-parent').value=id;managerSetDefault()}});
+ document.querySelectorAll('[data-manager-tab]').forEach(b=>b.addEventListener('click',()=>{if(!managerBusy)resetManager(b.dataset.managerTab)}));
+ $('manager-cancel').addEventListener('click',()=>{if(!managerBusy)resetManager()});
+ $('manager-parent').addEventListener('change',()=>{if(managerTab==='brands')managerSetDefault()});
+ $('manager-form').addEventListener('submit',saveManager);
+ $('manager-image').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;const epoch=++photoEpoch;$('manager-save').disabled=true;managerStatus('Preparing photo…');try{const p=await compressPhoto(f);if(epoch===photoEpoch){managerPhoto=p;managerPhotoPreview();managerStatus('Photo ready')}}catch(err){if(epoch===photoEpoch)managerStatus(err.message,true)}finally{if(epoch===photoEpoch)$('manager-save').disabled=false}});
+ $('manager-remove-photo').addEventListener('click',()=>{photoEpoch++;managerPhoto=null;$('manager-image').value='';$('manager-save').disabled=false;managerPhotoPreview();managerStatus()});
+ $('manager-entries').addEventListener('click',e=>{if(managerBusy)return;const edit=e.target.closest('[data-manager-edit]'),del=e.target.closest('[data-manager-delete]');if(edit){const x=personal[managerTab].find(x=>x.id===edit.dataset.managerEdit);if(x)resetManager(managerTab,x)}else if(del)deleteManager(del.dataset.managerDelete)});
+}
+
+const appReady=(async()=>{ $('app').inert=true;await initPersonal();restore();restoreV3();initPicker();initV3();initLanguage();initManager();renderFilters();renderProducts();renderCart();syncV3UI();$('app').inert=false })();
+
 
 </script>
 <script>
@@ -1807,21 +2010,22 @@ restore();restoreV3();initPicker();initV3();initLanguage();renderFilters();rende
 })();
 
 'use strict';
-const BACKUP_FORMAT='kirana-list-backup', BACKUP_VERSION=1;
+const BACKUP_FORMAT='kirana-list-backup', BACKUP_VERSION=2;
 const DATA_KEYS=['kirana-list-v1',SAVE_STORAGE_KEY,CHECK_STORAGE_KEY,'kirana-language-v1'];
 const backupDate=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 function snapshotData(){return {'kirana-list-v1':cart,[SAVE_STORAGE_KEY]:savedLists,[CHECK_STORAGE_KEY]:[...checkedKeys],'kirana-language-v1':language}}
-function downloadBackup(){
- try{const backup={format:BACKUP_FORMAT,version:BACKUP_VERSION,exportedAt:new Date().toISOString(),data:snapshotData()};
+async function downloadBackup(){
+ await appReady; if(!personalReady){showToast('Personal catalogue storage unavailable. Reopen the app before exporting.');return}
+ try{const backup={format:BACKUP_FORMAT,version:BACKUP_VERSION,exportedAt:new Date().toISOString(),data:snapshotData(),catalogue:personal};
  const url=URL.createObjectURL(new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='kirana-backup-'+backupDate()+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);showToast('Backup downloaded')}
  catch(e){showToast('Could not export backup')}
 }
 function validateBackup(file){
- if(!file||file.format!==BACKUP_FORMAT||file.version!==BACKUP_VERSION||!file.data||typeof file.data!=='object')throw Error('This is not a supported Kirana List backup.');
+ if(!file||file.format!==BACKUP_FORMAT||![1,BACKUP_VERSION].includes(file.version)||!file.data||typeof file.data!=='object')throw Error('This is not a supported Kirana List backup.');
  const d=file.data;
  function str(v,max){return typeof v==='string'&&v.length>0&&v.length<=max}
  function row(x,active){
-  if(!x||!str(x.id,600)||!str(x.name,200)||!x.name.trim()||!Number.isFinite(x.qty)||x.qty<=0||x.qty>1e9||!UNIT_OPTIONS.includes(x.unit)||!CATEGORIES.includes(x.category)||(active&&!str(x.key,750)))throw Error('The backup contains an invalid grocery item.');
+  if(!x||!str(x.id,600)||!str(x.name,200)||!x.name.trim()||!Number.isFinite(x.qty)||x.qty<=0||x.qty>1e9||!UNIT_OPTIONS.includes(x.unit)||!validCategoryName(x.category)||(active&&!str(x.key,750)))throw Error('The backup contains an invalid grocery item.');
   const y={id:x.id,name:x.name,category:x.category,qty:x.qty,unit:x.unit,image:restoredImage(x),emoji:typeof x.emoji==='string'?x.emoji.slice(0,30):'🛍️'};
   if(active)y.key=x.key;else y.checked=x.checked===true;return y;
  }
@@ -1829,7 +2033,7 @@ function validateBackup(file){
  const active=d[DATA_KEYS[0]].map(x=>row(x,true));const keys=new Set(active.map(x=>x.key));if(keys.size!==active.length)throw Error('Duplicate item identifiers in the backup.');
  const ids=new Set();const lists=d[SAVE_STORAGE_KEY].map(l=>{if(!l||!str(l.id,600)||ids.has(l.id)||!str(l.name,70)||!Array.isArray(l.items)||!l.items.length||typeof l.date!=='string')throw Error('Invalid saved list in the backup.');ids.add(l.id);return {id:l.id,name:l.name,date:l.date.slice(0,100),items:l.items.map(x=>row(x,false))}});
  if(d[CHECK_STORAGE_KEY].some(k=>!str(k,750)||!keys.has(k)))throw Error('Invalid shopping checklist in the backup.');
- return {[DATA_KEYS[0]]:active,[SAVE_STORAGE_KEY]:lists,[CHECK_STORAGE_KEY]:[...new Set(d[CHECK_STORAGE_KEY])],[DATA_KEYS[3]]:d[DATA_KEYS[3]]}
+ return {data:{[DATA_KEYS[0]]:active,[SAVE_STORAGE_KEY]:lists,[CHECK_STORAGE_KEY]:[...new Set(d[CHECK_STORAGE_KEY])],[DATA_KEYS[3]]:d[DATA_KEYS[3]]},catalogue:file.version===1?null:validatePersonal(file.catalogue)}
 }
 let pendingBackup=null;
 function setBackupMessage(s,error=false){$('backup-message').textContent=s;$('backup-message').classList.toggle('backup-error',error)}
@@ -1837,14 +2041,21 @@ $('settings-open').addEventListener('click',()=>{pendingBackup=null;$('backup-fi
 $('backup-export').addEventListener('click',downloadBackup);
 $('backup-import').addEventListener('click',()=>$('backup-file').click());
 $('backup-file').addEventListener('change',async e=>{
- pendingBackup=null;$('backup-apply').hidden=true;const f=e.target.files?.[0];if(!f)return;
- try{if(f.size>5*1024*1024)throw Error('Backup is too large for this browser’s local storage.');const data=validateBackup(JSON.parse(await f.text()));pendingBackup=data;setBackupMessage('Ready to restore '+data[DATA_KEYS[0]].length+' active items and '+data[SAVE_STORAGE_KEY].length+' saved lists. This will replace your existing lists, checks and language. Export a backup first if you want to keep them.');$('backup-apply').hidden=false}
+ await appReady;pendingBackup=null;$('backup-apply').hidden=true;const f=e.target.files?.[0];if(!f)return;
+ try{if(f.size>100*1024*1024)throw Error('Backup exceeds the 100 MB import limit.');const backup=validateBackup(JSON.parse(await f.text()));pendingBackup=backup;const d=backup.data,c=backup.catalogue;setBackupMessage('Ready to restore '+d[DATA_KEYS[0]].length+' active items and '+d[SAVE_STORAGE_KEY].length+' saved lists.'+(c?' Includes '+c.products.length+' custom products, '+c.categories.length+' categories and '+c.brands.length+' brands with photos. This replaces your current personal catalogue.':' Older backup: your current personal catalogue will be kept.')+' Lists, checks and language will be replaced. Export a backup first if you want to keep them.');$('backup-apply').hidden=false}
  catch(err){setBackupMessage(err instanceof SyntaxError?'Invalid JSON file. Choose a Kirana backup.':err.message,true)}
 });
-$('backup-apply').addEventListener('click',()=>{
- if(!pendingBackup)return;
- try{localStorage.setItem(STORAGE_KEY,JSON.stringify(pendingBackup));cart=pendingBackup[DATA_KEYS[0]];savedLists=pendingBackup[SAVE_STORAGE_KEY];checkedKeys=new Set(pendingBackup[CHECK_STORAGE_KEY]);language=pendingBackup[DATA_KEYS[3]];pendingBackup=null;$('backup-apply').hidden=true;$('backup-file').value='';renderLocaleControls();renderFilters();renderProducts();renderCart();renderSavedCount();syncV3UI();setBackupMessage('Backup restored.');showToast('Backup restored successfully')}
- catch(err){setBackupMessage('Restore failed: storage is unavailable or full. Existing data was not changed.',true)}
+$('backup-apply').addEventListener('click',async()=>{
+ if(!pendingBackup||managerBusy)return;await appReady;if(!personalReady){setBackupMessage('Personal catalogue storage unavailable. Reopen the app before restoring.',true);return}
+ const backup=pendingBackup,d=backup.data,previous=personal;let catalogueWritten=false;managerBusy=true;$('backup-apply').disabled=true;$('backup-export').disabled=true;$('backup-import').disabled=true;
+ try{
+  if(backup.catalogue){await writePersonal(backup.catalogue);catalogueWritten=true}
+  // Roll the catalogue back if the lightweight list data cannot be saved.
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(d));
+  if(backup.catalogue)personal=backup.catalogue;syncPersonal();
+  cart=d[DATA_KEYS[0]];savedLists=d[SAVE_STORAGE_KEY];checkedKeys=new Set(d[CHECK_STORAGE_KEY]);language=d[DATA_KEYS[3]];pendingBackup=null;$('backup-apply').hidden=true;$('backup-file').value='';renderLocaleControls();renderFilters();renderProducts();renderCart();renderSavedCount();syncV3UI();setBackupMessage('Backup restored.');showToast('Backup restored successfully')
+ }catch(err){if(catalogueWritten){try{await writePersonal(previous);personal=previous;syncPersonal()}catch(e){setBackupMessage('Restore incomplete. Reopen the app and restore your previous backup.',true);return}}setBackupMessage('Restore failed: storage is unavailable or full. Please try again.',true)}
+ finally{managerBusy=false;$('backup-apply').disabled=false;$('backup-export').disabled=false;$('backup-import').disabled=false}
 });
 // All original photo sources and font licenses are included in this file.
 $('credits-open').addEventListener('click',()=>{if(!$('credits-list').childElementCount)$('credits-list').innerHTML=IMAGE_CREDITS.map(c=>'<li><a href="'+safe(c.url)+'" target="_blank" rel="noopener noreferrer">'+safe(c.title)+'</a></li>').join('');openDialog('credits-dialog')});
