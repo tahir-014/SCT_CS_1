@@ -1,10 +1,10 @@
 'use strict';
-// Halal & Essentials catalogue expansion release: built-in assets are cached, personal photos stay in IndexedDB.
+// Halal & Essentials image fix release 1: built-in assets are cached, personal photos stay in IndexedDB.
 // Existing shopping-list keys and repository-specific caches are preserved.
 const CACHE_NAME = 'kirana-v1';
 const BASE = new URL('./', self.registration.scope);
 // CacheStorage is origin-wide; namespace by repository folder.
-const CACHE_KEY = CACHE_NAME + ':' + BASE.pathname;
+const CACHE_KEY = CACHE_NAME + ':' + BASE.pathname + ':image-fix-1';
 const SHELL = BASE.href;
 const INDEX = new URL('./index.html', BASE).href;
 const MANIFEST = new URL('./manifest.json', BASE).href;
